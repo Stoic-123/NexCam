@@ -1,13 +1,13 @@
 # Dependencies
 node_modules/
 
-# Expo & generated native folders (prebuilt cleanly on CI)
+# Expo & generated native folders at repo root only (keep modules/*/ios/!)
 .expo/
-ios/
-android/
-dist/
-web-build/
-build/
+/ios/
+/android/
+/dist/
+/web-build/
+/build/
 
 # Native & key files
 *.jks
