@@ -1,0 +1,7 @@
+{
+  "name": "nexcam-pro-camera",
+  "version": "1.0.0",
+  "description": "Native iOS 24MP/48MP AVFoundation Pro Camera module for NexCam",
+  "main": "index.ts",
+  "private": true
+}

@@ -1,0 +1,7 @@
+{
+  "platforms": ["apple"],
+  "apple": {
+    "modules": ["NexCamProCameraModule"],
+    "podspecPath": ["ios/NexCamProCamera.podspec"]
+  }
+}

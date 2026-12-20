@@ -1,0 +1,81 @@
+name: Build NexCam iOS IPA (24MP Standalone)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ios-ipa:
+    name: Build Standalone Unsigned iOS IPA
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify NexCamProCamera local Swift module autolinking
+        run: |
+          npx expo-modules-autolinking resolve --platform apple --json | grep -q "NexCamProCamera"
+          echo "Verified NexCamProCamera Swift module is autolinked."
+
+      - name: Run Expo Prebuild (iOS)
+        run: |
+          npx expo prebuild --platform ios --clean --no-install
+          echo "export NODE_BINARY=$(command -v node)" > ios/.xcode.env.local
+
+      - name: Install CocoaPods
+        working-directory: ios
+        run: pod install
+
+      - name: Archive Release iOS App (Unsigned for Sideloadly / AltStore)
+        working-directory: ios
+        run: |
+          WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "Building workspace=$WORKSPACE scheme=$SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -archivePath "$PWD/build/NexCam.xcarchive" \
+            archive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Package NexCam.ipa for Sideloadly & AltStore
+        working-directory: ios
+        run: |
+          APP_PATH=$(find build/NexCam.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: .app bundle not found in archive!"
+            exit 1
+          fi
+          rm -rf build/Payload build/NexCam-iOS.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          (cd build && zip -r -y NexCam-iOS.ipa Payload)
+          ls -lh build/NexCam-iOS.ipa
+
+      - name: Upload NexCam-iOS.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NexCam-iOS-IPA
+          path: ios/build/NexCam-iOS.ipa
+          retention-days: 30

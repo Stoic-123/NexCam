@@ -1,25 +1,53 @@
 {
   "expo": {
-    "name": "nexcam-mobile",
+    "name": "NexCam",
     "slug": "nexcam-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#000000",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    },
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.nexcam.camera",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "NexCam uses your rear camera to discover stronger photographic compositions and capture full 24MP/48MP photos.",
+        "NSPhotoLibraryUsageDescription": "NexCam accesses your Photo Library so you can import photos for AI composition analysis and film grading.",
+        "NSPhotoLibraryAddUsageDescription": "NexCam saves your developed 24MP/48MP photos directly to your iPhone Photo Library.",
+        "NSMotionUsageDescription": "NexCam uses your iPhone gyroscope and accelerometer for live composition alignment and the horizon level.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+      "package": "com.nexcam.camera",
+      "permissions": ["CAMERA", "WRITE_EXTERNAL_STORAGE"]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow NexCam to access your rear camera."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow NexCam to access your Photo Library.",
+          "savePhotosPermission": "Allow NexCam to save 24MP/48MP photos to your gallery."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow NexCam to import photos for AI spot finding and film grading."
+        }
+      ]
+    ]
   }
 }
